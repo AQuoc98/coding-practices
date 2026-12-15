@@ -39,7 +39,9 @@ npm run build
    - HS (working)
    - AGPD (not implemented)
 2. Choose an input workbook (.xlsx, .xls, or .csv).
-3. Select a destination folder.
+3. Select a destination folder in one of two ways:
+   - Click Browse and pick the folder, or
+   - Drag a folder from Finder onto the "Or drag & drop a destination folder here" zone (works for hidden folders such as `~/.treehouse/<pool>/<repo>` that the macOS folder picker hides).
 4. Click export.
 5. JSON files are written directly to that folder.
 6. Output contains per-language folders:
@@ -50,6 +52,9 @@ Destination behavior:
 
 - The selected destination folder handle is saved in IndexedDB and reused after reload in supported browsers.
 - The folder label is also saved in localStorage for fallback display.
+- Drag-and-drop uses `DataTransferItem.getAsFileSystemHandle()` (Chromium) and treats the dropped folder exactly like a folder picked with Browse: the same per-template handle and label persistence applies.
+- Dropping a file (not a folder) or dropping in an unsupported browser shows an error and leaves the current destination unchanged.
+- On drop, the app queries and requests readwrite permission; if it is not granted immediately, the existing export-time permission prompt handles the re-grant.
 - Browser permission prompts may still appear on export if access needs to be re-granted.
 
 ## Parsing Rules (FD)
@@ -107,3 +112,4 @@ For stability in browser memory limits, the current UI enforces a 20MB workbook 
 - [ ] Export button disables during processing and restores afterward.
 - [ ] Repeated runs on same input produce deterministic JSON formatting.
 - [ ] Saved destination is restored after page reload and export can proceed without manual reselect in supported browsers.
+- [ ] Drag-and-drop: dragging a folder (including a hidden one such as `~/.treehouse/<pool>/<repo>`) onto the drop zone highlights it and sets the destination with a success status; dropping a file shows an error; an unrelated drag leaves the destination unchanged; the saved dropped handle is restored after reload.
